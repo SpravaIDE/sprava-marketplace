@@ -1,5 +1,5 @@
 #!/bin/bash
-# POST a file to the current session's file list in the Sprava IDE (sessions without a task).
+# POST a file to the current session's file list in the Sprava IDE (any Sprava terminal).
 # env: $SPRAVA_PORT, $SPRAVA_TERMINAL_ID (present in Sprava IDE terminals)
 set -euo pipefail
 
