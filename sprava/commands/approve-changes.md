@@ -46,6 +46,12 @@ Consult the project's `CLAUDE.md` § **Project Layout** (or a similarly named se
 
 You already know which files you changed in this session — group them by component. Each component that is its own git repo (or gitlink) and has files you modified will get its own commit and push in Step 5. The wrapper is committed and pushed last in Step 6 so its gitlinks point at commits the remote already knows.
 
+## Step 4.5: Run the Project's Steps Before Committing
+
+Consult the project's `CLAUDE.md` § **Before Committing** (or a similarly named section, e.g. "Before Commit", "Pre-commit Steps"). When that section exists, it is authoritative — it lists steps that must finish before any component is committed (e.g. publishing artefacts that the components' commit hooks check). Run each step it lists, in order.
+
+If a step fails, **stop**. Commit nothing, report the failure, and let the developer resolve it. When the section is absent, skip this step.
+
 ## Step 5: Commit and Push Each Touched Component
 
 Before pushing anything, consult the project's `CLAUDE.md` § **Branch Workflow** (or a similarly named section, e.g. "Git Commit Rules"). When that section exists, it is authoritative — it may disable push entirely (e.g. PR-only flows), pick a different remote, or specify a different push command (e.g. `git push -u origin HEAD` for first-time, `git push gerrit HEAD:refs/for/main` for Gerrit). When absent, default to `git push` on the current branch.
