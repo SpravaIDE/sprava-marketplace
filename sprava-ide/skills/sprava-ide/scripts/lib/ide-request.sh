@@ -1,0 +1,31 @@
+# Sourced by the sprava-ide scripts.
+# ide_request <curl arguments...>: sends one request to the Sprava IDE. On success prints the IDE's
+# answer on stdout; when the IDE refuses the call (HTTP >= 400) or cannot be reached, prints the
+# IDE's answer and the reason on stderr and returns 1.
+ide_request() {
+  local script="${0##*/}"
+  local body_out http_code curl_status
+  body_out=$(mktemp)
+
+  if http_code=$(curl -sS -o "$body_out" -w '%{http_code}' "$@"); then
+    curl_status=0
+  else
+    curl_status=$?
+  fi
+
+  if [ "$curl_status" -ne 0 ]; then
+    rm -f "$body_out"
+    echo "$script: could not reach the Sprava IDE on port ${SPRAVA_PORT:-} (curl exit $curl_status)" >&2
+    return 1
+  elif [ "$http_code" -ge 400 ]; then
+    cat "$body_out" >&2
+    rm -f "$body_out"
+    echo >&2
+    echo "$script: IDE returned HTTP $http_code" >&2
+    return 1
+  else
+    cat "$body_out"
+    rm -f "$body_out"
+    return 0
+  fi
+}

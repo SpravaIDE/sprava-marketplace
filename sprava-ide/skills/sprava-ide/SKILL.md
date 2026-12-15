@@ -9,6 +9,8 @@ Control the Sprava IDE from Claude Code terminals via API endpoints.
 
 All actions run scripts shipped inside this plugin, invoked as `"${CLAUDE_PLUGIN_ROOT}/skills/sprava-ide/scripts/<name>.sh"` — `${CLAUDE_PLUGIN_ROOT}` is substituted by Claude Code with the plugin's installation directory.
 
+Every action prints the IDE's answer on stdout and exits 0 only when the IDE did what it was asked. When the IDE refuses the call (HTTP ≥ 400) or cannot be reached, the script prints the IDE's error body and the reason on stderr and exits 1 — read the reason and tell the user; never report the action as done.
+
 ## When to Use
 
 - When you want to show a file to the user in the IDE's file viewer
@@ -49,7 +51,7 @@ Every Sprava terminal has its own file panel and a git-ignored drafts directory 
 
 The path must be absolute and the file must exist. Adding it twice is harmless. To also show it now, open it with `open-file.sh`.
 
-Errors: the script prints the IDE's error body and exits 1 on HTTP ≥ 400 — a **400** means a relative, missing or unreadable path.
+Errors: the script prints the IDE's error body on stderr and exits 1 on HTTP ≥ 400 — a **400** means a relative, missing or unreadable path.
 
 ## Get View State
 
@@ -140,7 +142,7 @@ Example — read the current task's status and remaining checklist:
 "${CLAUDE_PLUGIN_ROOT}/skills/sprava-ide/scripts/get-task-data.sh" | jq '{status: .metadata.status, description, todo: [.subtasks[] | {id, title, open: [.checkboxes[] | select(.checked | not) | .text]}]}'
 ```
 
-Errors: when `SPRAVA_PORT`, `SPRAVA_PROJECT_ID`, or `SPRAVA_TASK_ID` is unset the script prints a clear message to stderr and exits 1. An unknown task id prints the IDE's 404 body (`{"error": "Task not found"}`) and exits 1; any HTTP error ≥ 400 exits non-zero the same way.
+Errors: when `SPRAVA_PORT`, `SPRAVA_PROJECT_ID`, or `SPRAVA_TASK_ID` is unset the script prints a clear message to stderr and exits 1. An unknown task id prints the IDE's 404 body (`{"error": "Task <id> not found"}`) on stderr and exits 1; any HTTP error ≥ 400 exits non-zero the same way.
 
 ## Get Task List
 
@@ -172,7 +174,7 @@ Examples — find a task by name fragment; list everything in progress; full lis
 "${CLAUDE_PLUGIN_ROOT}/skills/sprava-ide/scripts/get-task-list.sh" "" "" 1000
 ```
 
-Errors: when `SPRAVA_PORT` or `SPRAVA_PROJECT_ID` is unset the script prints a clear message to stderr and exits 1. An unknown project prints the IDE's 404 body (`{"error": "Project not found"}`) and exits 1; any HTTP error ≥ 400 exits non-zero the same way.
+Errors: when `SPRAVA_PORT` or `SPRAVA_PROJECT_ID` is unset the script prints a clear message to stderr and exits 1. An unknown project prints the IDE's 404 body (`{"error": "Project not found"}`) on stderr and exits 1; any HTTP error ≥ 400 exits non-zero the same way.
 
 ## Get Next Task
 
@@ -210,7 +212,7 @@ Example — pick up the next subtask, or report there is nothing to do:
 "${CLAUDE_PLUGIN_ROOT}/skills/sprava-ide/scripts/get-next-task.sh" | jq -r 'if .next then "next: \(.next.id) — \(.next.title)" else "nothing to pick up" end'
 ```
 
-Errors: when `SPRAVA_PORT`, `SPRAVA_PROJECT_ID`, or `SPRAVA_TASK_ID` is unset the script prints a clear message to stderr and exits 1. An unknown task id prints the IDE's 404 body (`{"error": "Task not found"}`) and exits 1; any HTTP error ≥ 400 exits non-zero the same way.
+Errors: when `SPRAVA_PORT`, `SPRAVA_PROJECT_ID`, or `SPRAVA_TASK_ID` is unset the script prints a clear message to stderr and exits 1. An unknown task id prints the IDE's 404 body (`{"error": "Task <id> not found"}`) on stderr and exits 1; any HTTP error ≥ 400 exits non-zero the same way.
 
 ## Notify
 
@@ -254,7 +256,7 @@ Examples — start a subtask with the default config; start a task with a free-f
 "${CLAUDE_PLUGIN_ROOT}/skills/sprava-ide/scripts/launch-task.sh" DEV-1942 7 "/sprava:proceed-to-implementation DEV-1942:7"
 ```
 
-Errors: when `SPRAVA_PORT` or `SPRAVA_PROJECT_ID` is unset, or `<taskId>` is missing, the script prints a clear message to stderr and exits 1. An unknown task id prints the IDE's 404 body (`{"error": "Task not found"}`) and exits 1; any HTTP error ≥ 400 exits non-zero the same way. The launch is best-effort — it needs a connected IDE that owns the calling terminal; when none is connected, no terminal opens.
+Errors: when `SPRAVA_PORT` or `SPRAVA_PROJECT_ID` is unset, or `<taskId>` is missing, the script prints a clear message to stderr and exits 1. An unknown task id prints the IDE's 404 body (`{"error": "Task <id> not found"}`) on stderr and exits 1; any HTTP error ≥ 400 exits non-zero the same way. The launch is best-effort — it needs a connected IDE that owns the calling terminal; when none is connected, no terminal opens.
 
 ## Context Panel Buttons
 

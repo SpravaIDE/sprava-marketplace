@@ -66,8 +66,10 @@ bash "$SKILL_DIR/scripts/manage-checklist.sh" set-checklist \
   --content-file /tmp/sprava-checklist.md
 ```
 
-Writes the file as the task's entire `to-do.md` (creating it when the task has none). Empty content
-is rejected — use `update-subtask` to rewrite a block or remove a subtask via the IDE to delete one.
+Writes the file as the task's entire `to-do.md` (creating it when an existing task has none). A task
+id that names no task of the project is refused with 404 (`Task <id> not found`) and nothing is
+created. Empty content is rejected — use `update-subtask` to rewrite a block or remove a subtask via
+the IDE to delete one.
 
 ## How to Call
 
@@ -85,5 +87,12 @@ On success the script prints the IDE response JSON and exits 0:
 ```
 
 `content` is the resulting `to-do.md` (reconciled from the source of truth when the task is owned).
-On an HTTP error (404 unknown task / subtask, 400 missing or empty content / bad locator) the script
-prints the IDE's error body and exits non-zero — surface it; do not fall back to editing `to-do.md`.
+On an HTTP error the script prints the IDE's error body and exits non-zero — surface it; do not fall
+back to editing `to-do.md`:
+
+- 404 — unknown task (`Task <id> not found`) or subtask, or a `toggle` whose item the subtask does
+  not have (`Checklist item "<text>" of subtask <id> not found`); nothing changed.
+- 409 — a `toggle` of an item under a heading without a subtask id inside the subtask (e.g. a
+  `### Notes` heading): no locator can address it, so it cannot be ticked through the IDE; nothing
+  changed.
+- 400 — missing or empty content, or a bad locator.
