@@ -57,6 +57,8 @@ A **subtask** is a discrete unit of work inside an issue. Subtasks live exclusiv
 
 Each subtask's body is a checklist (`- [ ]` items) of the concrete steps the implementer takes; the last two items are always the trailing "Wait for review" / "Commit" pair (or the project's override — see below). Working a subtask means ticking those boxes one by one. The subtask is **done** when every checklist item — including the trailing pair — is checked.
 
+A heading may end with a **Dependency Clause**, `## 3. Build the report (blocked by 1, P-2)`: the subtask waits for the named subtasks of the same task. The IDE keeps the clause out of the subtask title and warns before a launch or a drop of the subtask while any named subtask is not completed. When you rewrite a subtask's heading, keep the clause (and a trailing `@assignee`, which comes after it).
+
 Tasks ship subtask-by-subtask: each one gets its own plan, its own overview, and its own commit. The issue-level `implementation-plan.md` / `implementation-overview.md` (no prefix) are used only when the issue has no subtasks.
 
 ### `to-do.md` Template
