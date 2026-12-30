@@ -15,7 +15,7 @@ The developer has approved all changes. Commit them, push to the remote, then ma
 
 ## Step 1: Resolve Task Context
 
-Use `resolving-task-context` skill to resolve the current task (issue ID and subtask ID) and to load the feature-directory conventions referenced in the steps below.
+When `$ARGUMENTS` holds an id (`<ISSUE-ID>` or `<ISSUE-ID>:<SUBTASK-ID>`), it names the task and wins over the environment. Use `resolving-task-context` skill to resolve the current task (issue ID and subtask ID) and to load the feature-directory conventions referenced in the steps below.
 
 ## Step 2: Check Implementation Overview
 

@@ -75,7 +75,7 @@ Fix ALL violations and HIGH-severity duplications found before proceeding.
 
 ## Step 5: Implementation Overview
 
-After the task is implemented and code review passes, create `<taskId>-implementation-overview.md`. Use the `writing-implementation-overview` skill for the document structure and the `writing-files-for-review` skill for the "Files for Review" section — never write either manually. Both skills are bundled in this plugin.
+After the task is implemented and code review passes, create `<subtask-id>-implementation-overview.md`, or `implementation-overview.md` when there is no subtask. Use the `writing-implementation-overview` skill for the document structure and the `writing-files-for-review` skill for the "Files for Review" section — never write either manually. Both skills are bundled in this plugin.
 
 ## Step 6: Final Review
 

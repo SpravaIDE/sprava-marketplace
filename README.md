@@ -3,9 +3,24 @@
 Claude Code marketplace shipping two plugins for working inside the [Sprava IDE](https://github.com/SpravaIDE/sprava-ide):
 
 - **`sprava-ide`** — the `sprava-ide` skill (HTTP API helpers for talking to the IDE from inside a terminal: open files, manage tabs, context-panel buttons). Required for the IDE to work end-to-end.
-- **`sprava`** — slash commands (`/sprava:create-implementation-plan`, `/sprava:create-subtask`, `/sprava:approve-changes`, `/sprava:proceed-to-implementation`, `/sprava:question`) and authoring skills (`writing-implementation-overview`, `writing-files-for-review`, `resolving-task-context`, `creating-sequence-diagram`).
+- **`sprava`** — slash commands (`/sprava:implement-task`, `/sprava:create-implementation-plan`, `/sprava:create-subtask`, `/sprava:approve-changes`, `/sprava:proceed-to-implementation`, `/sprava:question`) and authoring skills (`writing-implementation-overview`, `writing-files-for-review`, `resolving-task-context`, `creating-sequence-diagram`).
 
 The IDE detects whether each plugin is installed on start and shows install instructions if either is missing.
+
+## Running a whole task: `/sprava:implement-task`
+
+Plans, implements, reviews and tests one task or subtask in one session, then reports. It stops for your review after the plan and before the commit, unless you change that in its launch form. "Do fully autonomously" is off by default; with it on, the command also commits, and pushes only when your project's `CLAUDE.md` says how.
+
+It works in any project. To add your own steps, describe them in a § **Implementation Flow** section of the project's `CLAUDE.md`:
+
+```markdown
+## Implementation Flow
+
+- **Before planning:** move the issue to In Progress with the `updating-status` skill.
+- **App test:** use the `testing-the-app` skill. The web app and the mobile app are tested separately.
+```
+
+Reviewers, test strategy, steps before committing and push rules come from the sections the other commands already read: § Code Review, § Automated Test Strategy, § Before Committing, § Branch Workflow.
 
 ## Install
 
