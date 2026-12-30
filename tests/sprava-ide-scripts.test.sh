@@ -59,6 +59,7 @@ CALLS=(
   "launch-task.sh T-2"
   "become-coordinator.sh"
   "get-graph.sh"
+  "send-to-node.sh allow S1 Q3"
   "add-node.sh task T-2 1"
   "add-node.sh session Research"
   "remove-node.sh S1"
@@ -129,6 +130,22 @@ expect_request() {
 COORDINATOR=/api/terminals/term-1/coordinator
 expect_request "POST $COORDINATOR {}" become-coordinator.sh
 expect_request "GET $COORDINATOR" get-graph.sh
+expect_request "POST $COORDINATOR/messages {\"nodeId\": \"S1\", \"text\": \"Say \\\"hi\\\"\\nnow\"}" \
+  send-to-node.sh message S1 $'Say "hi"\nnow'
+expect_request "POST $COORDINATOR/messages {\"nodeId\": \"S1\", \"fromDeveloper\": true, \"text\": \"Go on\"}" \
+  send-to-node.sh message S1 "Go on" --from-developer
+expect_request "POST $COORDINATOR/answers {\"nodeId\": \"S1\", \"requestId\": \"Q3\", \"decision\": \"allow\"}" \
+  send-to-node.sh allow S1 Q3
+expect_request "POST $COORDINATOR/answers {\"nodeId\": \"S1\", \"fromDeveloper\": true, \"requestId\": \"Q3\", \"decision\": \"deny\", \"reason\": \"Not now\"}" \
+  send-to-node.sh deny S1 Q3 "Not now" --from-developer
+expect_request "POST $COORDINATOR/answers {\"nodeId\": \"S1\", \"requestId\": \"Q4\", \"decision\": \"answer\", \"answers\": [\"Blue\", \"S, L\"]}" \
+  send-to-node.sh answer S1 Q4 Blue "S, L"
+for wrong in "message S1" "allow S1 Q3 yes" "answer S1 Q4" "always S1 Q3"; do
+  # shellcheck disable=SC2086
+  if SPRAVA_PORT="$PORT" SPRAVA_TERMINAL_ID=term-1 "$SCRIPTS/send-to-node.sh" $wrong 2> /dev/null; then
+    fail "send-to-node.sh takes '$wrong'"
+  fi
+done
 expect_request "POST $COORDINATOR/nodes {\"kind\": \"task\", \"taskId\": \"T-2\"}" add-node.sh task T-2
 expect_request "POST $COORDINATOR/nodes {\"kind\": \"task\", \"taskId\": \"T-2:P-1\"}" \
   add-node.sh task T-2 P-1

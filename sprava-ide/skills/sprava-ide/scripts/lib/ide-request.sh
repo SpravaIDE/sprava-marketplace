@@ -1,6 +1,8 @@
 # Sourced by the sprava-ide scripts.
 # json_str <text>: the text escaped for a JSON string; line breaks and tabs become spaces.
 json_str() { printf '%s' "$1" | tr '\n\r\t' '   ' | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+# json_text <string>: like json_str, but keeps the line breaks.
+json_text() { printf '%s' "$1" | tr '\r\t' '  ' | sed 's/\\/\\\\/g; s/"/\\"/g' | awk 'NR > 1 { printf "\\n" } { printf "%s", $0 }'; }
 
 # require_terminal: exits 1 when not run inside a Sprava IDE terminal.
 require_terminal() {
