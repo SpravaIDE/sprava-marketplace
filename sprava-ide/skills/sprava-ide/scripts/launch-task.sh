@@ -27,8 +27,6 @@ if [ -z "$TASK_ID" ]; then
   exit 1
 fi
 
-json_str() { printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'; }
-
 BODY="{"
 SEP=""
 if [ -n "$SUBTASK_ID" ]; then

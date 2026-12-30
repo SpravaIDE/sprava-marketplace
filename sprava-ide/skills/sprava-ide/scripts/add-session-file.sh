@@ -17,14 +17,9 @@ if [ -z "$FILE_PATH" ]; then
   exit 1
 fi
 
-if [ -z "${SPRAVA_PORT:-}" ] || [ -z "${SPRAVA_TERMINAL_ID:-}" ]; then
-  echo "add-session-file.sh: \$SPRAVA_PORT and \$SPRAVA_TERMINAL_ID must be set (run inside a Sprava IDE terminal)" >&2
-  exit 1
-fi
-
-ESC_PATH=$(printf '%s' "$FILE_PATH" | sed 's/\\/\\\\/g; s/"/\\"/g')
+require_terminal
 
 ide_request -X POST \
   "http://localhost:$SPRAVA_PORT/api/terminals/$SPRAVA_TERMINAL_ID/sessionfiles" \
   -H "Content-Type: application/json" \
-  -d "{\"filePath\": \"$ESC_PATH\"}"
+  -d "{\"filePath\": \"$(json_str "$FILE_PATH")\"}"

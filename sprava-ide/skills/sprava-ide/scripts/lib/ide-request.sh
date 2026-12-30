@@ -1,4 +1,15 @@
 # Sourced by the sprava-ide scripts.
+# json_str <text>: the text escaped for a JSON string; line breaks and tabs become spaces.
+json_str() { printf '%s' "$1" | tr '\n\r\t' '   ' | sed 's/\\/\\\\/g; s/"/\\"/g'; }
+
+# require_terminal: exits 1 when not run inside a Sprava IDE terminal.
+require_terminal() {
+  if [ -z "${SPRAVA_PORT:-}" ] || [ -z "${SPRAVA_TERMINAL_ID:-}" ]; then
+    echo "${0##*/}: \$SPRAVA_PORT and \$SPRAVA_TERMINAL_ID must be set (run inside a Sprava IDE terminal)" >&2
+    exit 1
+  fi
+}
+
 # ide_request <curl arguments...>: sends one request to the Sprava IDE. On success prints the IDE's
 # answer on stdout; when the IDE refuses the call (HTTP >= 400) or cannot be reached, prints the
 # IDE's answer and the reason on stderr and returns 1.

@@ -11,10 +11,13 @@ trap 'if [ -n "$STUB_PID" ]; then kill "$STUB_PID" 2>/dev/null; fi; rm -rf "$WOR
 
 cat > "$WORK/stub.js" <<'JS'
 const http = require('http');
-const [status, body] = [Number(process.argv[2]), process.argv[3]];
+const { writeFileSync } = require('fs');
+const [status, body, requestFile] = [Number(process.argv[2]), process.argv[3], process.argv[4]];
 const server = http.createServer((request, response) => {
-  request.resume();
+  let received = '';
+  request.on('data', (chunk) => (received += chunk));
   request.on('end', () => {
+    writeFileSync(requestFile, `${request.method} ${request.url} ${received}`.trim());
     response.writeHead(status, { 'Content-Type': 'application/json' });
     response.end(body);
   });
@@ -28,7 +31,7 @@ start_stub() {
     wait "$STUB_PID" 2>/dev/null
   fi
   rm -f "$WORK/port"
-  node "$WORK/stub.js" "$1" "$2" > "$WORK/port" &
+  node "$WORK/stub.js" "$1" "$2" "$WORK/request" > "$WORK/port" &
   STUB_PID=$!
   until [ -s "$WORK/port" ]; do sleep 0.05; done
   PORT=$(cat "$WORK/port")
@@ -52,6 +55,12 @@ CALLS=(
   "get-task-list.sh"
   "get-next-task.sh"
   "launch-task.sh T-2"
+  "become-coordinator.sh"
+  "add-node.sh task T-2 1"
+  "add-node.sh session Research"
+  "remove-node.sh S1"
+  "set-node-dependency.sh S1 T-2:1"
+  "set-node-dependency.sh S1 T-2:1 remove"
 )
 
 # Scripts reached through symlinks: an absolute one, and a relative one pointing at it.
@@ -103,6 +112,33 @@ for call in "${CALLS[@]}" "${LINK_CALLS[@]}"; do
     fail "$call prints '$(cat "$WORK/out")' instead of the IDE's answer"
   fi
 done
+
+# Each call, and the request the IDE must get for it.
+expect_request() {
+  local expected="$1"
+  shift
+  SPRAVA_PORT="$PORT" SPRAVA_TERMINAL_ID=term-1 "$SCRIPTS/$1" "${@:2}" > /dev/null 2> "$WORK/err"
+  if [ "$(sed 's/%3a/%3A/g' "$WORK/request")" != "$expected" ]; then
+    fail "$* sends '$(cat "$WORK/request")' instead of '$expected'"
+  fi
+}
+COORDINATOR=/api/terminals/term-1/coordinator
+expect_request "POST $COORDINATOR {}" become-coordinator.sh
+expect_request "POST $COORDINATOR/nodes {\"kind\": \"task\", \"taskId\": \"T-2\"}" add-node.sh task T-2
+expect_request "POST $COORDINATOR/nodes {\"kind\": \"task\", \"taskId\": \"T-2:P-1\"}" \
+  add-node.sh task T-2 P-1
+expect_request "POST $COORDINATOR/nodes {\"kind\": \"session\", \"name\": \"Say \\\"hi\\\"\"}" \
+  add-node.sh session 'Say "hi"'
+expect_request "POST $COORDINATOR/nodes {\"kind\": \"session\", \"name\": \"Two lines\"}" \
+  add-node.sh session $'Two\nlines'
+if SPRAVA_PORT="$PORT" SPRAVA_TERMINAL_ID=term-1 "$SCRIPTS/add-node.sh" session Two words 2> /dev/null; then
+  fail "add-node.sh takes a name that was not quoted"
+fi
+expect_request "DELETE $COORDINATOR/nodes?nodeId=T-2%3AP-1" remove-node.sh T-2:P-1
+expect_request "POST $COORDINATOR/dependencies {\"nodeId\": \"S1\", \"waitsFor\": \"T-2:P-1\"}" \
+  set-node-dependency.sh S1 T-2:P-1
+expect_request "DELETE $COORDINATOR/dependencies?nodeId=S1&waitsFor=T-2%3AP-1" \
+  set-node-dependency.sh S1 T-2:P-1 remove
 
 kill "$STUB_PID" 2>/dev/null
 wait "$STUB_PID" 2>/dev/null
