@@ -9,6 +9,14 @@ Each piece is worked on by a Claude session of its own, in its own terminal. Tho
 - The developer asks you to coordinate, or to show the work as a graph.
 - Don't turn a session into a coordinator on your own for work it can simply do itself.
 
+## Coordinators inside coordinators
+
+A session that a coordinator started can become a coordinator too, for work that is itself worth splitting between sessions. Its graph is its own: ids start again from `S1`, and what it starts or launches is on that graph, not on the one above it. The developer goes into it by clicking its node, and sees on every graph above when something in it waits for them.
+
+- At most 4 coordinators can be nested in one another, the outermost included.
+- The session above does not see inside that graph, so don't mark your terminal as completed while work under it goes on.
+- Closing a coordinator closes everything under it, at every depth.
+
 ## The actions
 
 Scripts are in `"${CLAUDE_PLUGIN_ROOT}/skills/sprava-ide/scripts/"`. Every one prints the whole graph.
@@ -51,7 +59,7 @@ The answer doesn't say whether a session is at work, waits for the developer or 
 - **Nothing stops you from starting a `blocked` node.** Check its `standing` first, and start it only when the developer wants that.
 - You are not told when a session ends. To see how things stand, run `become-coordinator.sh` again: it changes nothing and prints the graph.
 - A node has one terminal at a time. Once its session has ended or marked the terminal as completed, you can start the node again: the new terminal takes the place of the old one, which closes, and the files of its session stay. While its session is at work, a second start is refused.
-- `launch-task.sh` from your terminal, or from one you started, starts that task or subtask as a node of your graph too, and adds it when it is missing. It opens no tab of its own. So does a launch button in those terminals.
+- `launch-task.sh` from your terminal, or from one you started that is no coordinator itself, starts that task or subtask as a node of your graph too, and adds it when it is missing. It opens no tab of its own. So does a launch button in those terminals.
 
 ## Examples
 
@@ -111,8 +119,9 @@ The script prints the reason and exits 1. Tell the developer; don't report the c
 | "Not started: the project has no run configuration for a …" | The project has no command for such work. Give the text, or ask the developer what should run |
 | "Not started: no IDE window shows this terminal now." | The developer closed the IDE's window. Try again when they are back |
 | "Not removed: a terminal is open for …" | A node stays while its terminal is open. Never close that terminal only to remove the node |
-| "Not made a coordinator: this terminal works on … of another coordinator." | Leave this session as it is |
-| "Not closed: …" from `close-terminal.sh` | Work you started still runs under this terminal, and closing it would end that work. Tell the developer |
+| "Not a coordinator: this terminal is already nested in 4 coordinators, …" | No more can be nested here. Tell the developer so, and do the work in this session, step by step |
+| "Not a coordinator: this terminal has the conversation of a coordinator it works under, …" | The graph is kept from that terminal. Do the work here, or ask the developer to go on there |
+| "Not closed: …" from `close-terminal.sh` | Work still runs under this terminal, and closing it would end that work. The answer names each piece, and `S1 › S2` means S2 under the coordinator that works on S1. Tell the developer which ones |
 | "Task … not found", "Subtask … not found", "Node … not found" | Wrong id, or the piece is not on the graph |
 | "This terminal is not open in Sprava, or it has no session record" | This terminal cannot be a coordinator. Ask the developer to open a new Claude terminal |
 | "Sprava cannot read ….graph.json" | The graph file is damaged and was left as it is. Tell the developer its path |
