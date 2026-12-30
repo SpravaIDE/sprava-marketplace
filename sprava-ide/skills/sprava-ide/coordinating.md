@@ -31,6 +31,8 @@ In the answer, each node has a `standing`:
 - `blocked` — it waits for a node that is not done, or for a subtask in `waitsOffGraph`: one its heading names that is unfinished and not on the graph;
 - `ready` — neither, whether or not a session works on it.
 
+`stopped: true` means the developer closed the node's terminal before the work was done. **Don't start it again on your own**: ask whether they want that. It goes once a terminal opens for the node again.
+
 The answer doesn't say whether a session is at work, waits for the developer or has failed: the developer sees that on the node.
 
 `found: false` means the task or subtask no longer exists. Ask the developer before you remove it.
@@ -48,7 +50,8 @@ The answer doesn't say whether a session is at work, waits for the developer or 
 - For work without a task, the text is required: it is the whole of what the new session is told, so say what to do, what it may change and what to leave behind when it is done. Ask it to mark its terminal as completed at the end, so that its node shows as done and what waits for it becomes ready.
 - **Nothing stops you from starting a `blocked` node.** Check its `standing` first, and start it only when the developer wants that.
 - You are not told when a session ends. To see how things stand, run `become-coordinator.sh` again: it changes nothing and prints the graph.
-- A node has one terminal at a time. Once that terminal is closed you can start the node again; the files of its session stay.
+- A node has one terminal at a time. Once its session has ended or marked the terminal as completed, you can start the node again: the new terminal takes the place of the old one, which closes, and the files of its session stay. While its session is at work, a second start is refused.
+- `launch-task.sh` from your terminal, or from one you started, starts that task or subtask as a node of your graph too, and adds it when it is missing. It opens no tab of its own. So does a launch button in those terminals.
 
 ## Examples
 
@@ -101,7 +104,9 @@ The script prints the reason and exits 1. Tell the developer; don't report the c
 | "… would wait for each other in a circle, A → B → A" | The dependency was not added. Rethink the order, or ask. A task also waits for its own subtasks that have checklist items, so those cannot wait for it |
 | "… is already the id of another node" | A task and a session share an id. Remove one of them, or leave this one out |
 | "… the heading of … says it waits for …" | It comes from the checklist heading, so it is changed there, not here |
-| "Not started: a terminal is already open for …" | It is being worked on, or its session ended and the terminal is still open. Don't start it twice; ask the developer to close that terminal first |
+| "Not started: a terminal is already open for …, and its work goes on there." | A session is at work on it, waits for the developer, or is about to open. Leave it to that session |
+| "Not started: terminals of another conversation's graph are still open in this tab, for …" | Your session switched to another conversation while work of the earlier one is still open. Ask the developer to close those terminals first |
+| "Not started: this conversation is open in another terminal too, …" | The work belongs to that terminal. Ask the developer to go on there, or to close its terminals first |
 | "Not started: … has no task, so say what its session should do." | Give the text |
 | "Not started: the project has no run configuration for a …" | The project has no command for such work. Give the text, or ask the developer what should run |
 | "Not started: no IDE window shows this terminal now." | The developer closed the IDE's window. Try again when they are back |

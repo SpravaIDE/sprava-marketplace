@@ -243,6 +243,8 @@ Launches a terminal for `<taskId>` (and optional `<subtaskId>`) using the projec
 
 When the calling terminal is completed/idle the launch **reuses its pane**; otherwise it opens a new tab — mirroring the launch button. Pane reuse targets the calling terminal via `$SPRAVA_TERMINAL_ID` (present in IDE claude terminals).
 
+From a **coordinator**, or from a terminal one started, the launch joins the coordinator's graph instead: it opens inside the coordinator's tab, adds the task or subtask to the graph when it is missing, and leaves the calling terminal open. It is refused, with the reason and exit 1, while a session is at work on that task or subtask there. See [coordinating.md](coordinating.md).
+
 When the default run configuration has a **Required Form** and no `<input>` is given, the IDE opens that form in the IDE Window first and waits for the developer. The terminal with the returned `terminalId` opens only once they submit it — with the form's values appended to the command — and never if they cancel. The call itself still returns at once, so do not assume the terminal is running yet. A free-form `<input>` replaces the configuration's command, so it runs without the form.
 
 Prints the launched terminal's id and tab label:
