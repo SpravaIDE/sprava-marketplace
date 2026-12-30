@@ -10,6 +10,16 @@ require_terminal() {
   fi
 }
 
+# ide_curl <curl arguments...>: curl with the access token of a protected Sprava. The token goes through
+# a file descriptor, because every account on the machine can see the arguments of a program.
+ide_curl() {
+  if [ -n "${SPRAVA_TOKEN:-}" ]; then
+    curl -H @<(printf 'Authorization: Bearer %s\n' "$SPRAVA_TOKEN") "$@"
+  else
+    curl "$@"
+  fi
+}
+
 # ide_request <curl arguments...>: sends one request to the Sprava IDE. On success prints the IDE's
 # answer on stdout; when the IDE refuses the call (HTTP >= 400) or cannot be reached, prints the
 # IDE's answer and the reason on stderr and returns 1.
@@ -18,7 +28,7 @@ ide_request() {
   local body_out http_code curl_status
   body_out=$(mktemp)
 
-  if http_code=$(curl -sS -o "$body_out" -w '%{http_code}' "$@"); then
+  if http_code=$(ide_curl -sS -o "$body_out" -w '%{http_code}' "$@"); then
     curl_status=0
   else
     curl_status=$?

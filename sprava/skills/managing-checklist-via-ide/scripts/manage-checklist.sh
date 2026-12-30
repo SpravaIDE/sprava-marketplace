@@ -52,6 +52,8 @@ fi
 
 BASE="http://localhost:$SPRAVA_PORT/api/projects/$SPRAVA_PROJECT_ID/tasks"
 
+source "$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../scripts/lib/ide-curl.sh"
+
 # request <METHOD> <URL> <JSON_PAYLOAD>: print the IDE response body, exit non-zero on HTTP >= 400.
 request() {
   local method="$1" url="$2" payload="$3"
@@ -59,7 +61,7 @@ request() {
   body_out=$(mktemp)
   trap 'rm -f "$body_out"' RETURN
 
-  http_code=$(curl -sS -o "$body_out" -w '%{http_code}' -X "$method" "$url" \
+  http_code=$(ide_curl -sS -o "$body_out" -w '%{http_code}' -X "$method" "$url" \
     -H "Content-Type: application/json" \
     -d "$payload")
 

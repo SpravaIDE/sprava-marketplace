@@ -47,10 +47,12 @@ PAYLOAD=$(jq -n \
   --rawfile body "$BODY_FILE" \
   '{title: $title, body: $body} + (if $parent == "" then {} else {parentSubtaskId: $parent} end)')
 
+source "$(cd -P "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../scripts/lib/ide-curl.sh"
+
 BODY_OUT=$(mktemp)
 trap 'rm -f "$BODY_OUT"' EXIT
 
-HTTP_CODE=$(curl -sS -o "$BODY_OUT" -w '%{http_code}' -X POST \
+HTTP_CODE=$(ide_curl -sS -o "$BODY_OUT" -w '%{http_code}' -X POST \
   "http://localhost:$SPRAVA_PORT/api/projects/$SPRAVA_PROJECT_ID/tasks/$ISSUE/subtasks" \
   -H "Content-Type: application/json" \
   -d "$PAYLOAD")

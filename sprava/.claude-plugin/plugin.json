@@ -1,6 +1,6 @@
 {
   "name": "sprava",
-  "version": "0.5.9",
+  "version": "0.5.10",
   "description": "Sprava IDE commands (plan, implement, subtask, approve) and authoring skills",
   "author": { "name": "Sprava" }
 }

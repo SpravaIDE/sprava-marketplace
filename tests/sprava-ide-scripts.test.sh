@@ -1,10 +1,11 @@
 #!/bin/bash
-# Runs every sprava-ide helper script against a stub IDE Server and checks that an IDE refusal
+# Runs every sprava-ide helper script, and the sprava scripts that call the IDE, against a stub IDE Server and checks that an IDE refusal
 # makes the script fail with the IDE's reason, and that a success keeps the script's output.
 # usage: bash tests/sprava-ide-scripts.test.sh   (needs node and curl)
 set -uo pipefail
 
-SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")/../sprava-ide/skills/sprava-ide/scripts" && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS="$ROOT/sprava-ide/skills/sprava-ide/scripts"
 WORK=$(mktemp -d)
 STUB_PID=""
 trap 'if [ -n "$STUB_PID" ]; then kill "$STUB_PID" 2>/dev/null; fi; rm -rf "$WORK"' EXIT
@@ -17,6 +18,7 @@ const server = http.createServer((request, response) => {
   let received = '';
   request.on('data', (chunk) => (received += chunk));
   request.on('end', () => {
+    writeFileSync(`${requestFile}-access`, request.headers.authorization ?? 'none');
     writeFileSync(requestFile, `${request.method} ${request.url} ${received}`.trim());
     response.writeHead(status, { 'Content-Type': 'application/json' });
     response.end(body);
@@ -139,6 +141,39 @@ expect_request "POST $COORDINATOR/dependencies {\"nodeId\": \"S1\", \"waitsFor\"
   set-node-dependency.sh S1 T-2:P-1
 expect_request "DELETE $COORDINATOR/dependencies?nodeId=S1&waitsFor=T-2%3AP-1" \
   set-node-dependency.sh S1 T-2:P-1 remove
+
+# The access token reaches the IDE when there is one, and is in no program's arguments. A stand-in
+# curl writes down the arguments it gets.
+mkdir -p "$WORK/curl"
+cat > "$WORK/curl/curl" <<SH
+#!/bin/bash
+printf '%s\n' "\$@" >> "$WORK/curl-arguments"
+exec "$(command -v curl)" "\$@"
+SH
+chmod +x "$WORK/curl/curl"
+printf -- '- [ ] Step\n' > "$WORK/body.md"
+SPRAVA_CALLS=(
+  "$ROOT/sprava/skills/adding-subtask-via-ide/scripts/add-subtask.sh --issue T-1 --title Title --body-file $WORK/body.md"
+  "$ROOT/sprava/skills/managing-checklist-via-ide/scripts/manage-checklist.sh set-checklist --issue T-1 --content-file $WORK/body.md"
+)
+expect_access() {
+  local expected="$1" call="$2"
+  rm -f "$WORK/request-access"
+  if ! PATH="$WORK/curl:$PATH" run_call "$call"; then
+    fail "$call fails with the token '${SPRAVA_TOKEN:-}' ($(cat "$WORK/err"))"
+  elif [ "$(cat "$WORK/request-access")" != "$expected" ]; then
+    fail "$call sends the access '$(cat "$WORK/request-access")' instead of '$expected'"
+  fi
+}
+for call in "${CALLS[@]}" "${SPRAVA_CALLS[@]}"; do
+  SPRAVA_TOKEN=secret-token expect_access "Bearer secret-token" "$call"
+  SPRAVA_TOKEN='' expect_access none "$call"
+done
+if [ ! -s "$WORK/curl-arguments" ]; then
+  fail "no call went through the stand-in curl"
+elif grep -q secret-token "$WORK/curl-arguments"; then
+  fail "the access token is in curl's arguments, which every account can see"
+fi
 
 kill "$STUB_PID" 2>/dev/null
 wait "$STUB_PID" 2>/dev/null
