@@ -76,6 +76,7 @@ You are told when:
 - a piece is done;
 - a session failed, or ended before its work was done;
 - the developer closed the terminal of a piece;
+- the developer moved the terminal of a piece into a tab of its own;
 - a piece was started although it still waits for others, and for which.
 
 What to do with it:
@@ -84,6 +85,7 @@ What to do with it:
 - When something is done, see with `get-graph.sh` what became `ready`, and start it if the developer let you go on by yourself. Otherwise tell them.
 - When a session waits, tell the developer which piece it is and what it asks. They answer in its terminal, by clicking its node, or through you: see [Messages and answers](#messages-and-answers).
 - **When the developer closed a terminal before its work was done, don't start that piece again** until they tell you to, even when they had told you to finish everything on your own.
+- **A piece moved into its own tab is off your graph, and its session goes on without you.** You are told nothing more about it and cannot message it. Don't take it for done. Don't add or start it again unless the developer tells you to; when other pieces were waiting for it, ask how to go on with them.
 - When a session failed or ended early, say so. Start it again only when the developer let you decide that.
 - You hear about the pieces on your own graph, not about those on the graph of a coordinator under you.
 
