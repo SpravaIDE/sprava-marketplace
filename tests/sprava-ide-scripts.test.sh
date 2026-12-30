@@ -63,6 +63,7 @@ CALLS=(
   "remove-node.sh S1"
   "set-node-dependency.sh S1 T-2:1"
   "set-node-dependency.sh S1 T-2:1 remove"
+  "start-node.sh T-2:1"
 )
 
 # Scripts reached through symlinks: an absolute one, and a relative one pointing at it.
@@ -141,6 +142,12 @@ expect_request "POST $COORDINATOR/dependencies {\"nodeId\": \"S1\", \"waitsFor\"
   set-node-dependency.sh S1 T-2:P-1
 expect_request "DELETE $COORDINATOR/dependencies?nodeId=S1&waitsFor=T-2%3AP-1" \
   set-node-dependency.sh S1 T-2:P-1 remove
+expect_request "POST $COORDINATOR/starts {\"nodeId\": \"T-2:P-1\"}" start-node.sh T-2:P-1
+expect_request "POST $COORDINATOR/starts {\"nodeId\": \"S1\", \"input\": \"Say \\\"hi\\\"\"}" \
+  start-node.sh S1 'Say "hi"'
+if SPRAVA_PORT="$PORT" SPRAVA_TERMINAL_ID=term-1 "$SCRIPTS/start-node.sh" S1 Two words 2> /dev/null; then
+  fail "start-node.sh takes a text that was not quoted"
+fi
 
 # The access token reaches the IDE when there is one, and is in no program's arguments. A stand-in
 # curl writes down the arguments it gets.

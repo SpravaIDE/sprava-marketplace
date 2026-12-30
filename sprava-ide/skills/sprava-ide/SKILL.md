@@ -1,6 +1,6 @@
 ---
 name: sprava-ide
-description: Interact with Sprava IDE from Claude Code terminals — open files, manage tabs, set the current task's status via setTaskStatus(), read the current task's data via getTaskData(), find or list the project's tasks via getTaskList(), get the current task's recommended next subtask via getNextTask(), launch another task's terminal via launchTask(), show a toast notification via notify(), add a file to the terminal's file panel via addSessionFile(), coordinate a piece of work as a graph of tasks, subtasks and sessions shown above the terminal, and add/remove/clear context-panel buttons via the addButton()/addStickyButton()/addLaunchButton()/addStickyLaunchButton()/removeButton()/clearButtons() syntax. Use when SPRAVA_PORT env var is present.
+description: Interact with Sprava IDE from Claude Code terminals — open files, manage tabs, set the current task's status via setTaskStatus(), read the current task's data via getTaskData(), find or list the project's tasks via getTaskList(), get the current task's recommended next subtask via getNextTask(), launch another task's terminal via launchTask(), show a toast notification via notify(), add a file to the terminal's file panel via addSessionFile(), coordinate a piece of work as a graph of tasks, subtasks and sessions shown above the terminal and start each in a session of its own, and add/remove/clear context-panel buttons via the addButton()/addStickyButton()/addLaunchButton()/addStickyLaunchButton()/removeButton()/clearButtons() syntax. Use when SPRAVA_PORT env var is present.
 ---
 
 # Sprava IDE Actions
@@ -262,9 +262,9 @@ Errors: when `SPRAVA_PORT` or `SPRAVA_PROJECT_ID` is unset, or `<taskId>` is mis
 
 ## Coordinate Work
 
-Show the work this session coordinates as a graph above its terminal: tasks, subtasks and named sessions, what waits for what, and what is done, blocked or ready. Use it when the developer asks you to coordinate, orchestrate or keep an overview of several pieces of work, or to build a graph of them.
+Show the work this session coordinates as a graph above its terminal: tasks, subtasks and named sessions, what waits for what, and what is done, blocked or ready. Use it when the developer asks you to coordinate, orchestrate or keep an overview of several pieces of work, or to build a graph of them, and to start several of them side by side.
 
-Read [coordinating.md](coordinating.md) first: it has the four actions, an example for each case, and what each refusal means.
+Read [coordinating.md](coordinating.md) first: it has every action, an example for each case, and what each refusal means.
 
 ## Context Panel Buttons
 

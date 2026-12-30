@@ -1,8 +1,8 @@
 # Coordinating work
 
-A coordinator is a terminal whose session keeps a graph of the work it looks after. The developer sees the graph above the terminal. Titles, checklists and headings are read from the tasks, so the graph follows them by itself: you only say which pieces there are and what waits for what.
+A coordinator is a terminal whose session keeps a graph of the work it looks after. The developer sees it above the terminal, under the title "Work". Titles, checklists and headings are read from the tasks, so the graph follows them by itself: you only say which pieces there are and what waits for what.
 
-**Starting a piece from the graph is not available yet.** Don't promise that a node will run. To open a terminal for a task, use Launch Task; it opens an ordinary terminal beside this one.
+Each piece is worked on by a Claude session of its own, in its own terminal. Those terminals have no tab: the developer opens them by clicking the node, and goes back to you from there.
 
 ## When
 
@@ -21,14 +21,17 @@ Scripts are in `"${CLAUDE_PLUGIN_ROOT}/skills/sprava-ide/scripts/"`. Every one p
 | Remove a node | `remove-node.sh <nodeId>` |
 | Make a node wait for another | `set-node-dependency.sh <nodeId> <waitsForNodeId>` |
 | Undo that | `set-node-dependency.sh <nodeId> <waitsForNodeId> remove` |
+| Start the work on a node | `start-node.sh <nodeId> ["<what to do>"]` |
 
 A node's id is `TASK-1` for a task, `TASK-1:2` for a subtask, and `S1`, `S2`… for work without a task. The answer to `add-node.sh` holds the id.
 
 In the answer, each node has a `standing`:
 
-- `done` — its checklist has items and all are ticked;
+- `done` — its checklist has items and all are ticked; work without a checklist, such as a session, is done once its session marked its terminal as completed;
 - `blocked` — it waits for a node that is not done, or for a subtask in `waitsOffGraph`: one its heading names that is unfinished and not on the graph;
-- `ready` — neither. A node without a checklist, such as a session, never shows as done yet.
+- `ready` — neither, whether or not a session works on it.
+
+The answer doesn't say whether a session is at work, waits for the developer or has failed: the developer sees that on the node.
 
 `found: false` means the task or subtask no longer exists. Ask the developer before you remove it.
 
@@ -36,6 +39,16 @@ In the answer, each node has a `standing`:
 
 - A subtask whose heading says `(blocked by 1, 2)` already waits for those subtasks when they are on the graph. **Don't add these yourself.**
 - Add only what the headings don't say, such as an order between two tasks. The checklist file is not changed.
+
+## Starting work
+
+- **Start only what the developer asked for**, or what they let you start on your own.
+- `start-node.sh` opens the terminal and returns at once. To start several pieces side by side, call it once for each.
+- For a task or a subtask, the project's own command for it runs. Give the text only to run something else instead.
+- For work without a task, the text is required: it is the whole of what the new session is told, so say what to do, what it may change and what to leave behind when it is done. Ask it to mark its terminal as completed at the end, so that its node shows as done and what waits for it becomes ready.
+- **Nothing stops you from starting a `blocked` node.** Check its `standing` first, and start it only when the developer wants that.
+- You are not told when a session ends. To see how things stand, run `become-coordinator.sh` again: it changes nothing and prints the graph.
+- A node has one terminal at a time. Once that terminal is closed you can start the node again; the files of its session stay.
 
 ## Examples
 
@@ -71,6 +84,13 @@ S="${CLAUDE_PLUGIN_ROOT}/skills/sprava-ide/scripts"
 "$S/set-node-dependency.sh" S2 S1
 ```
 
+**Start two pieces side by side:**
+
+```bash
+"$S/start-node.sh" TASK-1:2
+"$S/start-node.sh" S1 "Compare three layouts for the settings page. Write what you find to layouts.md, change no code, and mark this terminal as completed when you are done."
+```
+
 ## When the IDE refuses
 
 The script prints the reason and exits 1. Tell the developer; don't report the change as made.
@@ -81,6 +101,13 @@ The script prints the reason and exits 1. Tell the developer; don't report the c
 | "… would wait for each other in a circle, A → B → A" | The dependency was not added. Rethink the order, or ask. A task also waits for its own subtasks that have checklist items, so those cannot wait for it |
 | "… is already the id of another node" | A task and a session share an id. Remove one of them, or leave this one out |
 | "… the heading of … says it waits for …" | It comes from the checklist heading, so it is changed there, not here |
+| "Not started: a terminal is already open for …" | It is being worked on, or its session ended and the terminal is still open. Don't start it twice; ask the developer to close that terminal first |
+| "Not started: … has no task, so say what its session should do." | Give the text |
+| "Not started: the project has no run configuration for a …" | The project has no command for such work. Give the text, or ask the developer what should run |
+| "Not started: no IDE window shows this terminal now." | The developer closed the IDE's window. Try again when they are back |
+| "Not removed: a terminal is open for …" | A node stays while its terminal is open. Never close that terminal only to remove the node |
+| "Not made a coordinator: this terminal works on … of another coordinator." | Leave this session as it is |
+| "Not closed: …" from `close-terminal.sh` | Work you started still runs under this terminal, and closing it would end that work. Tell the developer |
 | "Task … not found", "Subtask … not found", "Node … not found" | Wrong id, or the piece is not on the graph |
 | "This terminal is not open in Sprava, or it has no session record" | This terminal cannot be a coordinator. Ask the developer to open a new Claude terminal |
 | "Sprava cannot read ….graph.json" | The graph file is damaged and was left as it is. Tell the developer its path |
