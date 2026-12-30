@@ -58,6 +58,7 @@ CALLS=(
   "get-next-task.sh"
   "launch-task.sh T-2"
   "become-coordinator.sh"
+  "get-graph.sh"
   "add-node.sh task T-2 1"
   "add-node.sh session Research"
   "remove-node.sh S1"
@@ -127,6 +128,7 @@ expect_request() {
 }
 COORDINATOR=/api/terminals/term-1/coordinator
 expect_request "POST $COORDINATOR {}" become-coordinator.sh
+expect_request "GET $COORDINATOR" get-graph.sh
 expect_request "POST $COORDINATOR/nodes {\"kind\": \"task\", \"taskId\": \"T-2\"}" add-node.sh task T-2
 expect_request "POST $COORDINATOR/nodes {\"kind\": \"task\", \"taskId\": \"T-2:P-1\"}" \
   add-node.sh task T-2 P-1

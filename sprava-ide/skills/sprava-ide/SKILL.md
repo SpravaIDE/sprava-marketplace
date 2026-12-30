@@ -264,7 +264,7 @@ Errors: when `SPRAVA_PORT` or `SPRAVA_PROJECT_ID` is unset, or `<taskId>` is mis
 
 ## Coordinate Work
 
-Show the work this session coordinates as a graph above its terminal: tasks, subtasks and named sessions, what waits for what, and what is done, blocked or ready. Use it when the developer asks you to coordinate, orchestrate or keep an overview of several pieces of work, or to build a graph of them, and to start several of them side by side.
+Show the work this session coordinates as a graph above its terminal: tasks, subtasks and named sessions, what waits for what, and what is done, blocked or ready. Use it when the developer asks you to coordinate, orchestrate or keep an overview of several pieces of work, or to build a graph of them, and to start several of them side by side. The session is told when something under it waits, is done, failed or was closed, and reads how everything stands with `get-graph.sh`.
 
 Read [coordinating.md](coordinating.md) first: it has every action, an example for each case, and what each refusal means.
 
