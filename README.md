@@ -48,3 +48,7 @@ The IDE-action commands and the `sprava-ide` skill rely on these environment var
 - `SPRAVA_TERMINAL_ID` — current terminal id (used by `/approve-changes` to mark the tab completed)
 
 The helper shell scripts behind the skill actions (e.g. `set-terminal-completed.sh`) ship inside the `sprava-ide` plugin at `skills/sprava-ide/scripts/` — the IDE installs nothing into `~/.claude/`.
+
+## Tests
+
+`bash tests/sprava-ide-scripts.test.sh` runs every `sprava-ide` helper script against a stub IDE Server (needs `node` and `curl`): a refused call must exit non-zero with the IDE's reason, a successful one must print the IDE's answer.

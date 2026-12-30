@@ -4,6 +4,14 @@
 # command/prompt instead. Reuses the calling terminal's pane when it is completed/idle (via
 # $SPRAVA_TERMINAL_ID), otherwise opens a new tab.
 # env: $SPRAVA_PORT, $SPRAVA_PROJECT_ID (and $SPRAVA_TERMINAL_ID in Sprava IDE claude terminals)
+# Resolve this script's real folder through any symlinks (no readlink -f: macOS bash 3.2 lacks it).
+SELF="${BASH_SOURCE[0]}"
+while [ -L "$SELF" ]; do
+  LINK_DIR="$(cd -P "$(dirname "$SELF")" && pwd)"
+  SELF="$(readlink "$SELF")"
+  case "$SELF" in /*) ;; *) SELF="$LINK_DIR/$SELF" ;; esac
+done
+source "$(cd -P "$(dirname "$SELF")" && pwd)/lib/ide-request.sh"
 set -euo pipefail
 
 if [ -z "${SPRAVA_PORT:-}" ] || [ -z "${SPRAVA_PROJECT_ID:-}" ]; then
@@ -37,18 +45,7 @@ if [ -n "${SPRAVA_TERMINAL_ID:-}" ]; then
 fi
 BODY="$BODY}"
 
-BODY_OUT=$(mktemp)
-trap 'rm -f "$BODY_OUT"' EXIT
-
-HTTP_CODE=$(curl -sS -o "$BODY_OUT" -w '%{http_code}' -X POST \
+ide_request -X POST \
   -H "Content-Type: application/json" \
   -d "$BODY" \
-  "http://localhost:$SPRAVA_PORT/api/projects/$SPRAVA_PROJECT_ID/tasks/$TASK_ID/launch")
-
-cat "$BODY_OUT"
-
-if [ "$HTTP_CODE" -ge 400 ]; then
-  echo >&2
-  echo "launch-task.sh: IDE returned HTTP $HTTP_CODE" >&2
-  exit 1
-fi
+  "http://localhost:$SPRAVA_PORT/api/projects/$SPRAVA_PROJECT_ID/tasks/$TASK_ID/launch"
