@@ -70,6 +70,8 @@ If a push fails, **stop**. Do not proceed to the wrapper commit — its gitlinks
 
 ## Step 6: Commit and Push the Wrapper
 
+**When the feature directory is a copy**, as `resolving-task-context` › *A Feature Directory That Is a Copy* says, leave it out of this commit and of every one in Step 5. Ask Sprava now, not from memory. The rest of this step stays as it is, and what the task's files still need goes into the report (Step 8).
+
 Return to the wrapper root.
 
 ```bash
@@ -83,7 +85,7 @@ git commit -m "<ISSUE-ID>:<SUBTASK-ID>: <one-line summary>"
 git push   # or whatever the project's CLAUDE.md § Branch Workflow specifies
 ```
 
-Skip this step if `git status --short` is empty.
+Skip this step if `git status --short` is empty, or shows nothing but a feature directory that is a copy.
 
 ## Step 7: Mark Terminal Completed
 
@@ -101,3 +103,4 @@ Print:
 - Each commit's short hash + subject (one line per component + wrapper).
 - Push status per commit (pushed / skipped per project conventions / failed).
 - Terminal-completed status (set / skipped).
+- When the feature directory is a copy: that the task's files are still to be committed in its home project, with that project's name.

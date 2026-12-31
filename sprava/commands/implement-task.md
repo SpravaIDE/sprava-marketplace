@@ -126,6 +126,7 @@ Print a table of the steps — step, status (`done`, `skipped`, `not applicable`
 
 - the open questions, assumptions, and answers taken without asking;
 - anything found and not fixed, and every check or app test that is not green;
+- when the feature directory is a copy (`resolving-task-context` › *A Feature Directory That Is a Copy*): that the task's files are still to be committed in the home project, with its name;
 - `"Please review the changes. <short overview>"`.
 
 Then use the `sprava-ide` skill to add a sticky context-panel button — id `approve`, label `Approve changes`, command `/sprava:approve-changes <ISSUE-ID>:<SUBTASK-ID>` (only the issue ID when there is no subtask), color `success` — and **stop**. Don't commit, don't approve, and don't move the issue any further.

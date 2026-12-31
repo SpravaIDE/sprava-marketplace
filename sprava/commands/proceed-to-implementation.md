@@ -101,6 +101,8 @@ Before committing, check for modified or untracked DevAI metadata files and incl
 
 Run `git status` and stage any of the above that have changes, alongside the feature files.
 
+**When the feature directory is a copy**, as `resolving-task-context` › *A Feature Directory That Is a Copy* says, stage nothing under `.sprava/features/`. Ask Sprava right before the commit. Afterwards tell the developer that the task's files are still to be committed in the home project, and name it.
+
 ### Developer Review Gates
 When there is text like "wait for developer review", you need to stop, print:
 
