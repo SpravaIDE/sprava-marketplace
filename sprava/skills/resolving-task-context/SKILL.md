@@ -33,6 +33,7 @@ When it is a copy:
 - Read and write the files in this feature directory as usual. Sprava carries them to the home project.
 - Never look for the home project's folder, and never write there.
 - **Never commit the feature directory**, not even files of it that git shows as changed, and never force-add it. It is committed in the home project.
+- **When `git pull`, `git merge` or `git checkout` stops with "Your local changes to the following files would be overwritten"** and names files of this directory, while `git status` shows no change: Sprava hides the files of a copy from git, and these have edits. Nothing is broken and nothing is lost. Ask the developer to pull with Sprava's own Pull in the IDE, which keeps the edits. Never get round the message with `git reset --hard`, `git checkout -f`, `git stash` or `git update-index`, and never delete the files: that can lose the edits.
 
 When `SPRAVA_PORT` is not set, or Sprava can't be reached, go on as if it were no copy. When git ignores the feature directory in that case, don't force-add it either.
 
