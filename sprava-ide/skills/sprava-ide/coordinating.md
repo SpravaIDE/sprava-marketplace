@@ -91,6 +91,16 @@ What to do with it:
 
 News may be missed, for instance after the terminal was reopened. Read the graph with `get-graph.sh` when you go on with earlier work.
 
+## Going on later
+
+When the developer closes a coordinator and later goes on with its conversation, its graph comes back with it, and Sprava tells the session so when it starts. **Read the graph with `get-graph.sh` before anything else**: it can have changed since the conversation stopped.
+
+- Unfinished pieces that were open then are open again, each with the conversation it had, at every depth. What was still at work goes on.
+- Pieces that are done, that were closed on their own before, or whose conversation Claude Code no longer has stay closed.
+- **The reopened sessions wait. Send them nothing and start nothing until the developer says how to go on**, even when they had told you to finish everything on your own.
+- Only the developer can go on with the conversation of a closed piece, with "Continue" on its node. `start-node.sh` begins a new conversation, which knows nothing of the earlier one: say so, and let them choose.
+- A coordinator that you start again with `start-node.sh` has its graph, but nothing on it is opened. Tell its session what to go on with.
+
 ## Messages and answers
 
 ```bash
