@@ -1,6 +1,6 @@
 ---
 name: sprava-ide
-description: Interact with Sprava IDE from Claude Code terminals — open files, manage tabs, set the current task's status via setTaskStatus(), read the current task's data via getTaskData(), find or list the project's tasks via getTaskList(), get the current task's recommended next subtask via getNextTask(), launch another task's terminal via launchTask(), show a toast notification via notify(), add a file to the terminal's file panel via addSessionFile(), coordinate a piece of work as a graph of tasks, subtasks and sessions shown above the terminal and start each in a session of its own, and add/remove/clear context-panel buttons via the addButton()/addStickyButton()/addLaunchButton()/addStickyLaunchButton()/removeButton()/clearButtons() syntax. Use when SPRAVA_PORT env var is present.
+description: Interact with Sprava IDE from Claude Code terminals — open files, manage tabs, set the current task's status via setTaskStatus(), read the current task's data via getTaskData(), find or list the project's tasks via getTaskList(), get the current task's recommended next subtask via getNextTask(), launch another task's terminal via launchTask(), show a toast notification via notify(), add a file to the terminal's file panel via addSessionFile() (a session without a task must add each file of its work, because its panel lists nothing by itself), coordinate a piece of work as a graph of tasks, subtasks and sessions shown above the terminal and start each in a session of its own, and add/remove/clear context-panel buttons via the addButton()/addStickyButton()/addLaunchButton()/addStickyLaunchButton()/removeButton()/clearButtons() syntax. Use when SPRAVA_PORT env var is present.
 ---
 
 # Sprava IDE Actions
@@ -41,9 +41,10 @@ Optional: include line number to highlight a specific line:
 
 Every Sprava terminal has its own file panel and a git-ignored drafts directory in the project, `$SPRAVA_SESSION_DIR`. The files you add stay listed after a page reload, an IDE restart, or a resume of this conversation, and only this terminal lists them.
 
+- **In a session without a task** (`$SPRAVA_TASK_ID` empty), nothing is listed unless you add it: there is no feature directory for the panel to read. **Add each file of the work yourself, as soon as it exists**, without being asked: what you write for the developer (a plan, notes, a report, a draft) and an existing document the work is about. Don't add every source file you read or edit, only one the developer has to look at. Before you end your turn, check that nothing is missing.
 - **In a task terminal** (`$SPRAVA_TASK_ID` set), files that belong to the task go into its feature directory, where the panel lists them without being added. Add a file only when the developer should read it but it does not belong to the task: a summary, a review draft, notes.
 - **Write drafts into `$SPRAVA_SESSION_DIR`**, not your scratchpad, when they are meant for the developer. The IDE can't read files outside the project and the home directory, so a draft in `/tmp` can't be shown.
-- **Add a file to the panel** — `addSessionFile(<path>)` — only when the developer should be able to find it again. Opening, reading or writing a file never adds it.
+- **Add a file to the panel** — `addSessionFile(<path>)` — when the developer should be able to find it again. Opening, reading or writing a file never adds it.
 
 ```bash
 "${CLAUDE_PLUGIN_ROOT}/skills/sprava-ide/scripts/add-session-file.sh" "$SPRAVA_SESSION_DIR/plan.md"
